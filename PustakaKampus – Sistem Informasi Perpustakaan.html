@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>PustakaKampus – Sistem Informasi Perpustakaan</title>
+<meta name="claude:search" content="Website perpustakaan kampus dengan sistem akun (daftar, masuk, keluar). Data awal kosong: pengguna menambah koleksi buku sendiri, meminjam, dan mengembalikan buku. Dashboard menampilkan statistik dan grafik batang dari data asli yang disimpan di LocalStorage. Tampilan biru-putih dengan tombol oranye dan sidebar kiri.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--tx:#14213d;--mut:#5b6b88;--bd:#dbe4f3;--pri:#1d4ed8;--pri2:#e8efff;--cta:#f97316;--cta2:#ea580c;--ok:#16a34a;--err:#dc2626;--side:#12308f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1426;--card:#142040;--tx:#e8eefc;--mut:#9fb0d3;--bd:#27386324;--bd:#2a3c68;--pri:#6b93ff;--pri2:#1b2c5a;--side:#0a1a4d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1426;--card:#142040;--tx:#e8eefc;--mut:#9fb0d3;--bd:#2a3c68;--pri:#6b93ff;--pri2:#1b2c5a;--side:#0a1a4d}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+h1,h2,h3,.logo{font-family:Poppins,Inter,sans-serif;margin:0}
+aside{width:250px;background:var(--side);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.logo{font-size:20px;padding:0 10px 18px;font-weight:700}.logo span{color:#fdba74}
+.nav{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;color:#dbe6ff;background:none;border:0;font:500 14px Inter;cursor:pointer;text-align:left;width:100%;transition:.15s}
+.nav:hover{background:#ffffff1f;color:#fff}.nav.on{background:#fff;color:#12308f;font-weight:600}
+.user{margin-top:auto;font-size:12.5px;background:#ffffff1a;padding:12px;border-radius:10px;line-height:1.5}
+main{flex:1;min-width:0;padding:26px 34px 60px}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.top form{flex:1;display:flex;gap:8px}
+input,select{font:14px Inter;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);width:100%;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px #1d4ed833}
+input.bad,select.bad{border-color:var(--err)}
+.btn{font:600 14px Inter;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;transition:.15s;white-space:nowrap;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.cta{background:var(--cta);color:#fff;box-shadow:0 3px 10px #f9731640}.cta:hover{background:var(--cta2)}
+.pri{background:#1d4ed8;color:#fff}.pri:hover{background:#1e40af}
+.ghost{background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}.ghost:hover{border-color:var(--pri);color:var(--pri)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.spin{width:14px;height:14px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+h1{font-size:25px;margin-bottom:4px}.sub{color:var(--mut);margin:0 0 20px;font-size:14px}
+.stat b{font:700 30px Poppins;color:var(--pri);display:block}.stat span{color:var(--mut);font-size:13px}
+.cover{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;margin-bottom:12px}
+.bk{cursor:pointer;transition:.15s;display:flex;flex-direction:column}.bk:hover{border-color:var(--pri);box-shadow:0 6px 18px #1d4ed822;transform:translateY(-2px)}
+.bk h3{font-size:14.5px;line-height:1.35}.bk p{margin:4px 0 10px;color:var(--mut);font-size:12.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--pri2);color:var(--pri)}
+.ok{background:#16a34a22;color:var(--ok)}.no{background:#dc262622;color:var(--err)}.wa{background:#f9731622;color:var(--cta2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 15px;font:500 13px Inter;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--pri)}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.bar{display:flex;gap:12px;margin-bottom:14px;align-items:center}.bar select{width:auto}
+.row{display:flex;gap:30px}.detail .cover{width:230px;height:310px;font-size:80px;flex-shrink:0}
+.meta{display:grid;grid-template-columns:130px 1fr;gap:8px;font-size:14px;margin:16px 0}.meta dt{color:var(--mut)}.meta dd{margin:0;font-weight:500}
+label{font-weight:600;font-size:13.5px;display:block;margin:14px 0 6px}label i{color:var(--err)}
+.err{color:var(--err);font-size:12.5px;margin-top:5px;min-height:0}
+.form{max-width:600px}.acts{display:flex;gap:10px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:12.5px;padding:10px;border-bottom:1.5px solid var(--bd)}td{padding:13px 10px;border-bottom:1px solid var(--bd)}
+.empty{text-align:center;color:var(--mut);padding:40px}
+#toasts{position:fixed;right:22px;top:calc(18px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:10px;z-index:99}
+.toast{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ok);padding:13px 18px;border-radius:10px;box-shadow:0 8px 24px #0003;font-size:14px;animation:in .25s}.toast.e{border-left-color:var(--err)}@keyframes in{from{opacity:0;transform:translateX(30px)}}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:98}.modal .card{max-width:400px}
+.crumb{color:var(--mut);font-size:13px;margin-bottom:14px}
+[hidden]{display:none!important}
+.mw{flex:1;min-width:0;display:flex;flex-direction:column}.mw main{flex:1}
+#auth{display:none;flex:1}.out #auth{display:flex}.out aside,.out .mw{display:none}
+.aL{flex:1;background:linear-gradient(135deg,#12308f,#1d4ed8);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.aR{flex:1;display:flex;align-items:center;justify-content:center;padding:30px}.af{width:100%;max-width:420px}.af h2{font-size:26px;margin-bottom:4px}
+.pw{position:relative}.pw input{padding-right:46px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer;padding:6px}
+.alert{background:#dc262618;border:1.5px solid var(--err);color:var(--err);padding:11px 14px;border-radius:10px;font-size:14px;font-weight:500;margin-bottom:6px}
+.alt{text-align:center;font-size:14px;color:var(--mut);margin-top:18px}.alt a{color:var(--pri);font-weight:600}
+.ub{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:14px 34px 0}.ub small{display:block;color:var(--mut);font-size:12px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font:600 15px Poppins}
+.bar-r{display:grid;grid-template-columns:100px 1fr 30px;gap:10px;align-items:center;font-size:13px;margin:12px 0}.bt{height:12px;background:var(--pri2);border-radius:8px;overflow:hidden}.bt i{display:block;height:100%;border-radius:8px;transition:width .4s}
+.gs{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:3fr 2fr}
+@media(max-width:900px){.gs{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.aL{display:none}aside{width:76px}.nav span,.logo span,.user{display:none}.g3{grid-template-columns:1fr}.row{flex-direction:column}main{padding:20px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">📚 Pustaka<span>Kampus</span></div>
+  <button class="nav" data-p="home">🏠 <span>Beranda</span></button>
+  <button class="nav" data-p="search">🔍 <span>Daftar Koleksi</span></button>
+  <button class="nav" data-p="add">➕ <span>Tambah Koleksi</span></button>
+  <button class="nav" data-p="borrow">📝 <span>Formulir Peminjaman</span></button>
+  <button class="nav" data-p="history">🕘 <span>Riwayat</span></button>
+  <div class="user" id="su"></div>
+</aside>
+<div class="mw"><div id="ub" class="ub"></div><main id="app"></main></div>
+<div id="auth"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+const CATS=["Semua","Teknologi","Sains","Ekonomi","Sastra","Hukum","Umum"],COLORS=["#1d4ed8","#0e7490","#7c3aed","#be185d","#15803d","#b45309","#475569"],EM={Teknologi:"💻",Sains:"🔬",Ekonomi:"📈",Sastra:"📖",Hukum:"⚖️",Umum:"📚"},DAY=864e5;
+const M={},ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return M[k]??null}},s(k,v){M[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let B=ls.g("pk_books")||[],loans=ls.g("pk_loans")||[];
+const save=()=>{ls.s("pk_books",B);ls.s("pk_loans",loans)};
+const fmt=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+let S={page:"home",stack:[],q:"",cat:"Semua",av:"all",sort:"az",sel:null,tab:"Semua",pre:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(m,e){const t=document.createElement("div");t.className="toast"+(e?" e":"");t.textContent=(e?"⚠️ ":"✅ ")+m;$("#toasts").append(t);setTimeout(()=>t.remove(),3200)}
+function go(p,o={}){if(!o.back)S.stack.push(S.page);S.page=p;Object.assign(S,o.s||{});render();window.scrollTo(0,0)}
+function back(){go(S.stack.pop()||"home",{back:1})}
+function loading(btn,ms,done){const h=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> Memproses…';setTimeout(()=>{btn.disabled=false;btn.innerHTML=h;done()},ms)}
+function ask(t,msg,no,yes,fn){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><h3>${t}</h3><p style="color:var(--mut)">${msg}</p><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="c">${no}</button><button class="btn cta" id="y">${yes}</button></div></div>`;document.body.append(m);m.querySelector("#c").onclick=()=>m.remove();m.querySelector("#y").onclick=e=>loading(e.currentTarget,700,()=>{m.remove();fn()})}
+const avail=b=>b.s>0?`<span class="tag ok">Tersedia · ${b.s}</span>`:`<span class="tag no">Dipinjam semua</span>`;
+const empty=(msg,btn=1)=>`<div class="card empty"><div style="font-size:56px">📭</div><p style="font-size:15px;margin:10px 0 16px">${msg}</p>${btn?'<button class="btn cta" onclick="go(\'add\')">+ Tambah Koleksi Baru</button>':""}</div>`;
+const head=(t,s,btn=1)=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><div><h1>${t}</h1><p class="sub">${s}</p></div>${btn?'<button class="btn cta" onclick="go(\'add\')">+ Tambah Koleksi Baru</button>':""}</div>`;
+const bars=(rows,mx)=>rows.map(([l,v,c])=>`<div class="bar-r"><span>${l}</span><div class="bt"><i style="width:${v/mx*100}%;background:${c}"></i></div><b>${v}</b></div>`).join("");
+function card(b){return `<div class="card bk" onclick="go('detail',{s:{sel:${b.id}}})"><div class="cover" style="background:${b.col}">${b.e}</div><h3>${esc(b.t)}</h3><p>${esc(b.a)} · ${b.y}</p><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center"><span class="tag">${b.c}</span>${avail(b)}</div></div>`}
+function topbar(){return `<div class="top"><form onsubmit="event.preventDefault();S.q=this.q.value.trim();S.cat='Semua';go('search')"><input name="q" value="${esc(S.q)}" placeholder="Cari judul, penulis, atau kategori…" aria-label="Cari buku"><button class="btn cta">🔍 Cari</button></form></div>`}
+
+function home(){
+ const u=me(),now=Date.now(),act=loans.filter(l=>l.st=="Dipinjam"),mine=act.filter(l=>l.u==u.username),late=act.filter(l=>l.due<now).length;
+ const stats=[["Total Koleksi",B.reduce((a,b)=>a+b.n,0),"eksemplar buku"],["Total Buku",B.length,"judul terdaftar"],["Total Peminjaman",loans.length,"transaksi"],["Total Pengguna",users().length,"akun terdaftar"]];
+ const cat=CATS.slice(1).map((c,i)=>[c,B.filter(b=>b.c==c).length,COLORS[i]]),mx=Math.max(1,...cat.map(x=>x[1]));
+ const stt=[["Dipinjam",act.length-late,"var(--cta)"],["Terlambat",late,"var(--err)"],["Dikembalikan",loans.length-act.length,"var(--ok)"]],ms=Math.max(1,...stt.map(x=>x[1]));
+ const none='<p class="sub" style="margin:14px 0 0">Belum ada data untuk ditampilkan.</p>';
+ return `${topbar()}<h1>Selamat datang, ${esc(u.nama.split(" ")[0])} 👋</h1><p class="sub">Ringkasan perpustakaan berdasarkan data yang Anda masukkan.</p>
+ <div class="grid gs">${stats.map(s=>`<div class="card stat"><b>${s[1]}</b><span>${s[0]}</span><br><small style="color:var(--mut)">${s[2]}</small></div>`).join("")}</div>
+ <div class="grid two" style="margin-top:18px"><div class="card"><h3 style="font-size:16px">Koleksi per Kategori</h3>${B.length?bars(cat,mx):none}</div><div class="card"><h3 style="font-size:16px">Status Peminjaman</h3>${loans.length?bars(stt,ms):none}</div></div>
+ <h2 style="font-size:18px;margin:26px 0 12px">Koleksi Terbaru</h2>${B.length?`<div class="grid g4">${B.slice(-4).reverse().map(card).join("")}</div>`:empty("Belum ada koleksi. Silakan tambah koleksi baru.")}
+ <h2 style="font-size:18px;margin:26px 0 12px">Peminjaman Aktif Saya</h2><div class="card">${mine.length?mine.map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><div><b>${esc(B[l.b].t)}</b><br><small style="color:var(--mut)">Jatuh tempo ${fmt(l.due)}</small></div><button class="btn ghost" onclick="go('history')">Lihat</button></div>`).join(""):'<div class="empty" style="padding:20px">Anda belum meminjam buku.</div>'}</div>`
+}
+
+function search(){
+ if(!B.length)return `${topbar()}${head("Daftar Koleksi","0 buku terdaftar",0)}${empty("Belum ada koleksi. Silakan tambah koleksi baru.")}`;
+ let r=B.filter(b=>(S.cat=="Semua"||b.c==S.cat)&&(S.av=="all"||b.s>0)&&(`${b.t} ${b.a} ${b.c}`.toLowerCase().includes(S.q.toLowerCase())));
+ r.sort((a,b)=>S.sort=="az"?a.t.localeCompare(b.t):b.y-a.y);
+ return `${topbar()}${head("Daftar Koleksi",`${r.length} buku ditemukan${S.q?` untuk “${esc(S.q)}”`:""}`)}
+ <div class="chips">${CATS.map(c=>`<button class="chip ${S.cat==c?"on":""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>
+ <div class="bar"><select onchange="S.av=this.value;render()"><option value="all" ${S.av=="all"?"selected":""}>Semua status</option><option value="yes" ${S.av=="yes"?"selected":""}>Hanya yang tersedia</option></select>
+ <select onchange="S.sort=this.value;render()"><option value="az" ${S.sort=="az"?"selected":""}>Judul A–Z</option><option value="new" ${S.sort=="new"?"selected":""}>Terbaru terbit</option></select>
+ <button class="btn ghost" onclick="S.q='';S.cat='Semua';S.av='all';render()">↺ Atur ulang filter</button></div>
+ ${r.length?`<div class="grid g4">${r.map(card).join("")}</div>`:'<div class="card empty">😕 Tidak ada buku yang cocok. Coba ubah kata kunci atau atur ulang filter.</div>'}`
+}
+
+function detail(){const b=B[S.sel];if(!b)return search();
+ return `<button class="btn ghost" onclick="back()">← Kembali</button><div class="crumb" style="margin-top:14px">Beranda › Daftar Koleksi › ${esc(b.t)}</div>
+ <div class="card row detail"><div class="cover" style="background:${b.col}">${b.e}</div><div style="flex:1"><span class="tag">${b.c}</span><h1 style="margin-top:10px">${esc(b.t)}</h1><p class="sub">oleh ${esc(b.a)}</p>
+ <p style="line-height:1.7">${esc(b.d)}</p>
+ <dl class="meta"><dt>Tahun terbit</dt><dd>${b.y}</dd><dt>Ketersediaan</dt><dd>${avail(b)}</dd><dt>Eksemplar</dt><dd>${b.s} tersedia dari ${b.n}</dd><dt>Lama pinjam</dt><dd>14 hari (mahasiswa) / 30 hari (dosen)</dd></dl>
+ <div class="acts"><button class="btn cta" ${b.s?"":"disabled"} onclick="loading(this,700,()=>go('borrow',{s:{pre:${b.id}}}))">📘 Pinjam Buku Ini</button></div>
+ ${b.s?"":'<p class="err">Stok habis. Silakan periksa kembali beberapa hari lagi.</p>'}</div></div>`
+}
+
+function add(){return `<button class="btn ghost" onclick="back()">← Kembali</button><h1 style="margin-top:16px">Tambah Koleksi Baru</h1><p class="sub">Isi data buku berikut. Kolom bertanda <i style="color:var(--err)">*</i> wajib diisi.</p>
+ <form class="card form" id="af2" novalidate>
+ <label for="at">Judul buku <i>*</i></label><input id="at" placeholder="Contoh: Pemrograman Web"><div class="err" data-e="at"></div>
+ <label for="aa">Penulis <i>*</i></label><input id="aa" placeholder="Nama penulis"><div class="err" data-e="aa"></div>
+ <label for="ac">Kategori <i>*</i></label><select id="ac">${CATS.slice(1).map(c=>`<option>${c}</option>`).join("")}</select>
+ <label for="ay">Tahun terbit <i>*</i></label><input id="ay" type="number" placeholder="Contoh: 2024"><div class="err" data-e="ay"></div>
+ <label for="an">Jumlah eksemplar <i>*</i></label><input id="an" type="number" value="1" min="1"><div class="err" data-e="an"></div>
+ <label for="ad">Deskripsi singkat</label><input id="ad" maxlength="200" placeholder="Opsional">
+ <div class="acts"><button class="btn cta" type="submit">+ Simpan Koleksi</button><button class="btn ghost" type="button" onclick="cancelAdd()">Batal</button></div></form>`}
+function cancelAdd(){if(["at","aa","ay","ad"].some(i=>$("#"+i).value.trim()))ask("Batalkan penambahan?","Data yang sudah diisi akan hilang.","Lanjut Mengisi","Ya, Batalkan",()=>{toast("Penambahan koleksi dibatalkan");back()});else back()}
+function submitAdd(e){e.preventDefault();const v=i=>$("#"+i).value.trim(),er={},yr=new Date().getFullYear(),n=+v("an");
+ if(v("at").length<2)er.at="Judul buku minimal 2 karakter.";
+ if(v("aa").length<2)er.aa="Nama penulis minimal 2 karakter.";
+ if(!v("ay"))er.ay="Tahun terbit tidak boleh kosong.";else if(!(+v("ay")>=1900&&+v("ay")<=yr))er.ay=`Tahun terbit harus antara 1900 dan ${yr}.`;
+ if(!Number.isInteger(n)||n<1||n>999)er.an="Jumlah eksemplar harus berupa bilangan 1–999.";
+ if(!er.at&&B.some(b=>b.t.toLowerCase()==v("at").toLowerCase()&&b.a.toLowerCase()==v("aa").toLowerCase()))er.at="Buku ini sudah ada dalam koleksi.";
+ showErr(er,["at","aa","ay","an"]);const k=Object.keys(er);if(k.length){toast("Periksa kembali isian formulir Anda.",1);$("#"+k[0]).focus();return}
+ const t=v("at"),id=B.length,c=v("ac"),bk={id,t,a:v("aa"),c,y:+v("ay"),n,s:n,e:EM[c],d:v("ad")||"Belum ada deskripsi untuk buku ini.",col:COLORS[id%7]};
+ loading($("#af2 .cta"),900,()=>{B.push(bk);save();toast(`Koleksi “${t}” berhasil ditambahkan.`);S.stack=["home"];go("search",{back:1})})}
+
+function borrow(){
+ const av=B.filter(b=>b.s>0);
+ if(!av.length)return `<button class="btn ghost" onclick="back()">← Kembali</button><h1 style="margin-top:16px">Formulir Peminjaman</h1><p class="sub">Pilih buku yang ingin Anda pinjam.</p>${empty(B.length?"Semua buku sedang dipinjam. Silakan coba lagi nanti.":"Belum ada buku yang dapat dipinjam. Silakan tambah koleksi baru.",!B.length)}`;
+ const opts=av.map(b=>`<option value="${b.id}" ${S.pre===b.id?"selected":""}>${esc(b.t)} (stok ${b.s})</option>`).join("");
+ return `<button class="btn ghost" onclick="back()">← Kembali</button><h1 style="margin-top:16px">Formulir Peminjaman</h1><p class="sub">Isi data di bawah. Kolom bertanda <i style="color:var(--err)">*</i> wajib diisi.</p>
+ <form class="card form" id="bf" novalidate>
+ <label for="book">Buku <i>*</i></label><select id="book"><option value="">— Pilih buku —</option>${opts}</select><div class="err" data-e="book"></div>
+ <label for="nim">NIM / NIP <i>*</i></label><input id="nim" placeholder="Contoh: 2021110045" inputmode="numeric"><div class="err" data-e="nim"></div>
+ <label for="nama">Nama lengkap <i>*</i></label><input id="nama" value="${esc(me().nama)}"><div class="err" data-e="nama"></div>
+ <label for="st">Status <i>*</i></label><select id="st"><option>Mahasiswa</option><option>Dosen</option></select>
+ <label for="dur">Lama peminjaman <i>*</i></label><select id="dur"><option value="7">7 hari</option><option value="14" selected>14 hari</option><option value="30">30 hari (khusus dosen)</option></select><div class="err" data-e="dur"></div>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:center;margin-top:18px"><input type="checkbox" id="ok" style="width:auto"> Saya setuju dengan tata tertib peminjaman dan denda keterlambatan.</label><div class="err" data-e="ok"></div>
+ <div class="acts"><button class="btn cta" type="submit">✔ Ajukan Peminjaman</button><button class="btn ghost" type="button" onclick="cancelForm()">Batal</button></div></form>`
+}
+function cancelForm(){const f=$("#bf");if(f.nim.value||f.book.value)ask("Batalkan pengisian?","Data yang sudah diisi akan hilang.","Lanjut Mengisi","Ya, Batalkan",()=>{S.pre=null;toast("Peminjaman dibatalkan");back()});else{S.pre=null;back()}}
+function submitForm(e){e.preventDefault();const g=id=>$("#"+id),er={},u=me();
+ if(!g("book").value)er.book="Pilih buku terlebih dahulu.";
+ else if(loans.some(l=>l.u==u.username&&l.st=="Dipinjam"&&l.b==+g("book").value))er.book="Anda sedang meminjam buku ini.";
+ if(!g("nim").value.trim())er.nim="NIM/NIP tidak boleh kosong.";else if(!/^\d{8,12}$/.test(g("nim").value.trim()))er.nim="NIM/NIP harus berupa 8–12 angka.";
+ if(g("nama").value.trim().length<3)er.nama="Nama minimal 3 karakter.";
+ if(g("st").value=="Mahasiswa"&&g("dur").value=="30")er.dur="Durasi 30 hari hanya untuk dosen.";
+ if(!g("ok").checked)er.ok="Anda harus menyetujui tata tertib.";
+ showErr(er,["book","nim","nama","dur"]);const k=Object.keys(er);
+ if(k.length){toast("Periksa kembali isian formulir Anda.",1);g(k[0]).focus();return}
+ const id=+g("book").value,nim=g("nim").value.trim(),dur=+g("dur").value;
+ loading($("#bf .cta"),1200,()=>{if(B[id].s<1){toast("Maaf, stok buku ini baru saja habis.",1);return render()}
+  B[id].s--;loans.unshift({b:id,u:u.username,nim,from:Date.now(),due:Date.now()+dur*DAY,st:"Dipinjam"});save();S.pre=null;toast(`Buku “${B[id].t}” berhasil dipinjam!`);S.stack=["home"];go("history",{back:1,s:{tab:"Dipinjam"}})})}
+
+function history(){
+ const u=me(),now=Date.now(),all=loans.map((l,i)=>({...l,i})).filter(l=>l.u==u.username),L=all.filter(l=>S.tab=="Semua"||l.st==S.tab);
+ const body=!all.length?'<div class="empty"><div style="font-size:56px">🕘</div><p style="margin:10px 0 16px">Belum ada riwayat peminjaman. Silakan pinjam buku terlebih dahulu.</p><button class="btn cta" onclick="go(\'search\')">Lihat Daftar Koleksi</button></div>':L.length?`<table><tr><th>Buku</th><th>Tgl pinjam</th><th>Jatuh tempo</th><th>Status</th><th></th></tr>${L.map(l=>`<tr><td><b>${esc(B[l.b].t)}</b><br><small style="color:var(--mut)">${esc(B[l.b].a)}</small></td><td>${fmt(l.from)}</td><td>${fmt(l.due)}</td><td>${l.st=="Dikembalikan"?'<span class="tag ok">Dikembalikan</span>':(l.due<now?'<span class="tag no">Terlambat</span>':'<span class="tag wa">Dipinjam</span>')}</td><td>${l.st=="Dipinjam"?`<button class="btn cta" style="padding:8px 14px" onclick="askReturn(${l.i})">Kembalikan</button>`:""}</td></tr>`).join("")}</table>`:'<div class="empty">Tidak ada data pada kategori ini.</div>';
+ return `<h1>Riwayat Peminjaman</h1><p class="sub">Pantau status dan kembalikan buku langsung dari sini.</p>
+ <div class="chips">${["Semua","Dipinjam","Dikembalikan"].map(t=>`<button class="chip ${S.tab==t?"on":""}" onclick="S.tab='${t}';render()">${t}</button>`).join("")}</div><div class="card">${body}</div>`
+}
+function askReturn(i){ask("Kembalikan buku?",`“${esc(B[loans[i].b].t)}” akan ditandai sebagai dikembalikan.`,"Batal","Ya, Kembalikan",()=>{loans[i].st="Dikembalikan";B[loans[i].b].s++;save();toast("Buku berhasil dikembalikan. Terima kasih!");render()})}
+
+const pages={home,search,detail,add,borrow,history};
+function render(){
+ const u=me();
+ if(!u&&!PUB.includes(S.page))S.page="login";
+ if(u&&PUB.includes(S.page))S.page="home";
+ if(S.page=="detail"&&S.sel==null)S.page="search";
+ document.body.classList.toggle("out",!u);
+ if(location.hash.slice(1)!==S.page)location.hash=S.page;
+ if(!u){$("#auth").innerHTML=authView();const f=$("#auth input");f&&f.focus();return}
+ $("#ub").innerHTML=`<div class="av">${esc(u.nama[0].toUpperCase())}</div><div><b>${esc(u.nama)}</b><small>@${esc(u.username)}</small></div><button class="btn ghost" onclick="logout()">⎋ Keluar</button>`;
+ $("#su").innerHTML=`<b>${esc(u.nama)}</b><br>@${esc(u.username)}`;
+ document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.p==S.page||(S.page=="detail"&&n.dataset.p=="search")));
+ $("#app").innerHTML=pages[S.page]();
+ if($("#bf"))$("#bf").addEventListener("submit",submitForm);
+ if($("#af2"))$("#af2").addEventListener("submit",submitAdd);
+}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{if(n.dataset.p=="borrow")S.pre=null;go(n.dataset.p)});
+
+/* ===== Sistem akun (LocalStorage) ===== */
+const PUB=["login","register"],PRIV=["home","search","add","borrow","history"],mem={};
+const st={get(k,s){try{return(s?sessionStorage:localStorage).getItem(k)}catch(e){return mem[(s?"s:":"l:")+k]||null}},
+ set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,v)}catch(e){mem[(s?"s:":"l:")+k]=v}},
+ del(k,s){try{(s?sessionStorage:localStorage).removeItem(k)}catch(e){delete mem[(s?"s:":"l:")+k]}}};
+const users=()=>{try{return JSON.parse(st.get("pk_users"))||[]}catch(e){return[]}};
+const me=()=>{const n=st.get("pk_session")||st.get("pk_session",1);return n&&users().find(x=>x.username==n)||null};
+async function hash(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(p)}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fld=(id,l,t="text",ex="")=>`<label for="${id}">${l} <i>*</i></label>${t=="password"?`<div class="pw"><input id="${id}" type="password" ${ex}><button type="button" class="eye" data-t="${id}" aria-label="Lihat kata sandi">👁️</button></div>`:`<input id="${id}" type="${t}" ${ex}>`}<div class="err" data-e="${id}"></div>`;
+function showErr(er,ids){document.querySelectorAll("[data-e]").forEach(d=>d.textContent=er[d.dataset.e]||"");ids.forEach(i=>$("#"+i).classList.toggle("bad",!!er[i]))}
+
+function authView(){
+ const side=`<div class="aL"><div class="logo" style="font-size:26px;padding:0">📚 Pustaka<span>Kampus</span></div><h1 style="font-size:32px;line-height:1.3">Sistem Informasi Perpustakaan Kampus</h1><p style="opacity:.85;line-height:1.7;max-width:420px">Cari, pinjam, dan kembalikan buku secara online. Masuk dengan akun Anda untuk mulai.</p><div style="opacity:.9;font-size:14px;line-height:2">✔ Ribuan koleksi buku<br>✔ Pinjam kapan saja<br>✔ Pantau riwayat peminjaman</div></div>`;
+ if(S.page=="register")return side+`<div class="aR"><form class="af" id="rf" novalidate><h2>Buat Akun</h2><p class="sub">Isi data berikut untuk mendaftar. Semua kolom wajib diisi.</p>${fld("rn","Nama Lengkap","text",'autocomplete="name"')}${fld("re","Email","email",'autocomplete="email"')}${fld("ru","Nama Pengguna","text",'autocomplete="username"')}${fld("rp","Kata Sandi","password",'autocomplete="new-password" placeholder="Minimal 6 karakter"')}${fld("rc","Konfirmasi Kata Sandi","password",'autocomplete="new-password"')}<button class="btn cta" id="rb" style="width:100%;margin-top:16px">Daftar</button><p class="alt">Sudah punya akun? <a href="#login">Masuk di sini</a></p></form></div>`;
+ return side+`<div class="aR"><form class="af" id="lf" novalidate><h2>Masuk</h2><p class="sub">Silakan masuk untuk melanjutkan.</p><div class="alert" id="al" role="alert" hidden></div><label for="lid">Nama Pengguna atau Email</label><input id="lid" autocomplete="username" value="${esc(S.pf||"")}"><label for="lpw">Kata Sandi</label><div class="pw"><input id="lpw" type="password" autocomplete="current-password"><button type="button" class="eye" data-t="lpw" aria-label="Lihat kata sandi">👁️</button></div><label style="font-weight:500;display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rem" style="width:auto"> Ingat Saya</label><button class="btn cta" id="lb" style="width:100%;margin-top:18px">Masuk</button><p class="alt">Belum punya akun? <a href="#register">Daftar</a></p></form></div>`}
+
+async function doLogin(){
+ const id=$("#lid").value.trim(),pw=$("#lpw").value,al=$("#al"),fail=()=>{al.textContent="Nama Pengguna atau Kata Sandi salah";al.hidden=false};
+ ["lid","lpw"].forEach(i=>$("#"+i).classList.toggle("bad",!$("#"+i).value.trim()));
+ if(!id||!pw){fail();return}
+ const btn=$("#lb"),h=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> Memproses…';
+ const ph=await hash(pw);await wait(1000);
+ const u=users().find(x=>(x.username.toLowerCase()==id.toLowerCase()||x.email.toLowerCase()==id.toLowerCase())&&x.pw==ph);
+ if(!u){btn.disabled=false;btn.innerHTML=h;fail();$("#lpw").classList.add("bad");$("#lpw").value="";$("#lpw").focus();return}
+ st.del("pk_session");st.del("pk_session",1);st.set("pk_session",u.username,!$("#rem").checked);
+ S.stack=[];S.page="home";S.pf="";toast(`Berhasil Masuk, Selamat Datang ${u.nama}`);render()}
+
+async function doReg(){
+ const v=i=>$("#"+i).value.trim(),us=users(),er={},p=$("#rp").value,c=$("#rc").value;
+ if(v("rn").length<3)er.rn="Nama lengkap minimal 3 karakter.";
+ if(!v("re"))er.re="Email tidak boleh kosong.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("re")))er.re="Format email tidak sesuai.";else if(us.some(u=>u.email.toLowerCase()==v("re").toLowerCase()))er.re="Email sudah terdaftar.";
+ if(!/^\w{4,20}$/.test(v("ru")))er.ru="Nama pengguna 4–20 karakter (huruf, angka, atau garis bawah).";else if(us.some(u=>u.username.toLowerCase()==v("ru").toLowerCase()))er.ru="Nama pengguna sudah dipakai.";
+ if(p.length<6)er.rp="Kata sandi minimal 6 karakter.";
+ if(!c)er.rc="Konfirmasi kata sandi wajib diisi.";else if(c!==p)er.rc="Konfirmasi kata sandi tidak sama.";
+ showErr(er,["rn","re","ru","rp","rc"]);
+ const k=Object.keys(er);if(k.length){toast("Periksa kembali isian formulir Anda.",1);$("#"+k[0]).focus();return}
+ const btn=$("#rb"),h=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> Memproses…';
+ const ph=await hash(p);await wait(1000);
+ us.push({nama:v("rn"),email:v("re"),username:v("ru"),pw:ph});st.set("pk_users",JSON.stringify(us));
+ S.pf=v("ru");S.page="login";toast("Pendaftaran berhasil! Silakan masuk dengan akun Anda.");render()}
+
+function logout(){st.del("pk_session");st.del("pk_session",1);S.stack=[];S.page="login";toast("Anda berhasil keluar.");render()}
+
+document.addEventListener("submit",e=>{if(e.target.id=="lf"){e.preventDefault();doLogin()}else if(e.target.id=="rf"){e.preventDefault();doReg()}});
+document.addEventListener("click",e=>{const b=e.target.closest(".eye");if(b){const i=$("#"+b.dataset.t),s=i.type=="password";i.type=s?"text":"password";b.textContent=s?"🙈":"👁️"}});
+
+function route(){
+ const h=location.hash.slice(1),u=me();
+ if(!u){if(h&&!PUB.includes(h))toast("Silakan masuk terlebih dahulu untuk mengakses halaman ini.",1);S.page=h=="register"?"register":"login"}
+ else S.page=PRIV.includes(h)?h:"home";
+ render()}
+addEventListener("hashchange",()=>{if(location.hash.slice(1)!==S.page)route()});
+route();
+</script>
+</body>
+</html>
